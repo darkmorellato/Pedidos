@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIPLACE - Gestão de Fornecedores</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ===== TELA DE LOGIN ===== */
+        #telaLogin {
+            position: fixed; inset: 0;
+            background: #f7f5f0;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999;
+        }
+        .login-box {
+            background: #fff;
+            border: 1px solid #ece7de;
+            border-radius: 16px;
+            padding: 40px 36px;
+            width: 100%; max-width: 380px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+            animation: modalIn 0.25s ease;
+        }
+        .login-logo { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.1em; color: #1a1a1a; margin-bottom: 4px; }
+        .login-sub  { font-size: 0.72rem; color: #b8b0a2; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 32px; }
+        .login-box label { font-size: 0.72rem; font-weight: 600; color: #8a8078; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 6px; }
+        .login-box input {
+            width: 100%; border: 1px solid #e8e1d5; border-radius: 8px;
+            padding: 10px 12px; font-size: 0.9rem; outline: none;
+            background: #faf9f6; color: #1a1a1a; margin-bottom: 16px;
+            box-sizing: border-box; transition: border 0.2s;
+        }
+        .login-box input:focus { border-color: #1a1a1a; background: #fff; }
+        .btn-login {
+            width: 100%; padding: 11px; background: #1a1a1a; color: #fff;
+            border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; margin-top: 4px;
+        }
+        .btn-login:hover    { background: #333; }
+        .btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+        #loginErro { color: #c44; font-size: 12px; margin-top: 10px; display: none; text-align: center; }
+
+        /* ===== WRAPPER APP ===== */
+        #telaApp { display: flex; flex-direction: column; height: 100vh; }
+        #telaApp .app-layout { flex: 1; overflow: hidden; }
+
+        /* ===== HEADER TOPO ===== */
+        .app-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 20px; background: #fff; border-bottom: 1px solid #ece7de;
+            flex-shrink: 0; gap: 16px; flex-wrap: wrap;
+        }
+        .header-cotacao {
+            display: flex; align-items: center; gap: 8px;
+            background: #faf9f6; border: 1px solid #ece7de;
+            border-radius: 8px; padding: 6px 14px; flex: 1; min-width: 180px;
+        }
+        .header-user { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #8a8078; }
+        .btn-logout {
+            padding: 6px 14px; background: transparent;
+            border: 1px solid #d4cdc0; border-radius: 6px;
+            font-size: 12px; color: #8a8078; cursor: pointer;
+            transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 5px;
+        }
+        .btn-logout:hover { background: #f7f5f0; color: #1a1a1a; }
+
+        /* ===== ALERTAS DE ATRASO ===== */
+        #alertasContainer { margin-bottom: 16px; }
+        .alerta-banner {
+            display: flex; align-items: center; gap: 12px;
+            background: #fff9f0; border: 1px solid #f5d9a8;
+            border-radius: 10px; padding: 12px 16px;
+            animation: slideUpFade 0.3s ease;
+        }
+        .alerta-icon  { font-size: 18px; flex-shrink: 0; }
+        .alerta-texto { flex: 1; font-size: 13px; color: #7a5010; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .alerta-texto strong { color: #a06c20; }
+        .alerta-tag   { background: #fdf4e7; color: #a06c20; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; border: 1px solid #f5d9a8; }
+        .alerta-close { background: none; border: none; color: #b8b0a2; cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+        .alerta-close:hover { background: #ece7de; color: #1a1a1a; }
+
+        /* ===== GRÁFICO ===== */
+        .grafico-card { background: #fff; border: 1px solid #ece7de; border-radius: 12px; padding: 24px 28px; margin-top: 32px; }
+        .grafico-card h3 { font-size: 0.85rem; font-weight: 600; color: #1a1a1a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 20px; }
+        #graficoCompras { height: 260px !important; }
+    </style>
+</head>
+<body>
+
+<!-- ============================= -->
+<!--        TELA DE LOGIN          -->
+<!-- ============================= -->
+<div id="telaLogin" style="display:none;">
+    <div class="login-box">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            <p class="login-logo">MIPLACE</p>
+        </div>
+        <p class="login-sub">Gestão de Fornecedores</p>
+        <form onsubmit="App.fazerLogin(event)">
+            <label>E-mail</label>
+            <input type="email" id="loginEmail" placeholder="seu@email.com" required autocomplete="email">
+            <label>Senha</label>
+            <input type="password" id="loginSenha" placeholder="••••••••" required autocomplete="current-password">
+            <button type="submit" class="btn-login" id="btnLogin">Entrar</button>
+            <p id="loginErro"></p>
+        </form>
+    </div>
+</div>
+
+<!-- ============================= -->
+<!--          TELA DO APP          -->
+<!-- ============================= -->
+<div id="telaApp" style="display:none;">
+
+    <!-- HEADER: cotação + usuário -->
+    <div class="app-header">
+        <div class="header-cotacao">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#b8b0a2" stroke-width="2" width="14" height="14">
+                <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+            </svg>
+            <div id="cotacaoDolar" style="display:flex;align-items:center;gap:6px;font-size:13px;">
+                <span style="color:#b8b0a2;font-size:12px;">Carregando cotação...</span>
+            </div>
+        </div>
+        <div class="header-user">
+            <span id="userInfo"></span>
+            <button class="btn-logout" onclick="App.fazerLogout()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Sair
+            </button>
+        </div>
+    </div>
+
+    <!-- LAYOUT PRINCIPAL -->
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">
+                    <svg class="icon-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    MIPLACE<span class="logo-accent"></span>
+                </h1>
+                <p class="logo-subtitle">Gestão de Fornecedores</p>
+            </div>
+
+            <div class="nav-links">
+                <button class="nav-btn active" data-tab="dashboard" onclick="App.switchTab('dashboard')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    Resumo Geral
+                </button>
+                <button class="nav-btn" data-tab="novo" onclick="App.switchTab('novo')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Novo Pedido
+                </button>
+                <button class="nav-btn" data-tab="receber" onclick="App.switchTab('receber')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 11 12 14 22 4"/>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                    Recepção de Estoque
+                </button>
+                <button class="nav-btn" data-tab="pagar" onclick="App.switchTab('pagar')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                        <line x1="1" y1="10" x2="23" y2="10"/>
+                    </svg>
+                    Pagamentos
+                </button>
+                <button class="nav-btn" data-tab="relatorios" onclick="App.switchTab('relatorios')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    Relatório de Pedidos
+                </button>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOAST NOTIFICATION -->
+            <div id="toast" class="toast hidden">
+                <span id="toastIcon" class="toast-icon"></span>
+                <span id="toastText"></span>
+            </div>
+
+            <div class="content-wrapper">
+
+                <!-- Alertas de pedidos atrasados (renderizado via JS) -->
+                <div id="alertasContainer"></div>
+
+                <!-- ====== DASHBOARD ====== -->
+                <section id="tab-dashboard" class="tab-section active">
+                    <h2 class="page-title">Resumo de Fornecedores</h2>
+                    <div class="dashboard-grid" id="dashboardGrid">
+                        <!-- Renderizado via JS -->
+                    </div>
+
+                    <!-- Gráfico de compras por mês -->
+                    <div class="grafico-card">
+                        <h3>📊 Compras por Mês (U$)</h3>
+                        <canvas id="graficoCompras"></canvas>
+                    </div>
+
+                    <div style="margin-top:32px;">
+                        <h3 class="page-title-sm">Pedidos em Aberto</h3>
+                        <div id="dashboardPedidosAbertos" class="report-table-container"></div>
+                    </div>
+                </section>
+
+                <!-- ====== NOVO PEDIDO ====== -->
+                <section id="tab-novo" class="tab-section">
+                    <div class="card card-form">
+                        <h2 class="page-title">Registar Novo Pedido</h2>
+
+                        <form id="formPedido" onsubmit="App.guardarPedido(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Fornecedor</label>
+                                    <select id="pedidoFornecedor">
+                                        <option value="1">Vera</option>
+                                        <option value="2">João</option>
+                                        <option value="3">Rogerio</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Data do Pedido</label>
+                                    <input type="date" id="pedidoData" required>
+                                </div>
+                            </div>
+
+                            <div class="section-divider">
+                                <div class="section-header">
+                                    <h3>Aparelhos Pedidos</h3>
+                                    <button type="button" class="btn-add-line" onclick="App.adicionarItem()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                                        </svg>
+                                        Adicionar Linha
+                                    </button>
+                                </div>
+
+                                <div id="itensContainer">
+                                    <!-- Itens renderizados via JS -->
+                                </div>
+
+                                <div class="total-row">
+                                    <span>Total do Pedido:</span>
+                                    <span class="total-value" id="totalPedido">U$ 0,00</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary btn-gradient">Salvar pedido</button>
+                            </div>
+                        </form>
+
+                        <!-- Pedidos em Andamento -->
+                        <div style="margin-top:40px;border-top:1px solid #ece7de;padding-top:24px;">
+                            <h3 class="page-title-sm">Pedidos em Andamento</h3>
+                            <div id="pedidosRecentesContainer" class="report-table-container"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== RECEPÇÃO DE STOCK ====== -->
+                <section id="tab-receber" class="tab-section">
+                    <div class="card">
+                        <h2 class="page-title">Recepção de Aparelhos</h2>
+                        <div id="rececaoContainer">
+                            <!-- Renderizado via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ====== PAGAMENTOS ====== -->
+                <section id="tab-pagar" class="tab-section">
+                    <div class="pagamentos-grid">
+
+                        <!-- Form de Pagamento -->
+                        <div class="card">
+                            <h2 class="page-title">Registar Pagamento</h2>
+                            <form id="formPagamento" onsubmit="App.registarPagamento(event)">
+                                <div class="form-group">
+                                    <label>Pagar a</label>
+                                    <select id="pagFornecedor">
+                                        <!-- Renderizado via JS -->
+                                    </select>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Valor (R$)</label>
+                                        <input type="text" inputmode="decimal" id="pagValor" required placeholder="ex: 1.456,89"
+                                            style="font-size:1rem;font-weight:600;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Data</label>
+                                        <input type="date" id="pagData" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-success full-width">Confirmar Pagamento</button>
+                            </form>
+                        </div>
+
+                        <!-- Histórico de Pagamentos -->
+                        <div class="card">
+                            <h2 class="page-title-sm">Últimos Pagamentos</h2>
+                            <div id="historicoPagamentos">
+                                <p class="empty-text">Nenhum pagamento registado ainda.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ====== RELATÓRIOS ====== -->
+                <section id="tab-relatorios" class="tab-section">
+                    <div class="card">
+                        <h2 class="page-title">Histórico de Pedidos</h2>
+                        <!-- Filtros + botão CSV injetados via JS acima deste div -->
+                        <div id="relatoriosContainer" class="report-table-container">
+                            <!-- Renderizado via JS -->
+                        </div>
+                    </div>
+                </section>
+
+            </div><!-- /content-wrapper -->
+        </main>
+    </div><!-- /app-layout -->
+</div><!-- /telaApp -->
+
+
+<!-- ========================= MODAIS ========================= -->
+
+<!-- MODAL SENHA (mantido para compatibilidade HTML; lógica agora no Firebase Auth) -->
+<div id="modalSenha" class="modal-overlay">
+    <div class="modal-box" style="max-width:360px;">
+        <p class="modal-title">🔒 Verificação de Acesso</p>
+        <p style="font-size:13px;color:#8a8078;margin-bottom:12px;">Digite a senha para continuar.</p>
+        <input type="password" id="senhaInput" class="modal-input" placeholder="Senha"
+               onkeydown="if(event.key==='Enter')App.confirmarSenha()">
+        <p id="senhaErro" style="display:none;color:#c44;font-size:12px;margin-top:6px;">Senha incorreta. Tente novamente.</p>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="App.fecharModal('modalSenha')">Cancelar</button>
+            <button class="btn-modal-confirm" onclick="App.confirmarSenha()">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO -->
+<div id="modalConfirm" class="modal-overlay">
+    <div class="modal-box" style="max-width:420px;">
+        <p class="modal-title" id="modalConfirmTitle">Confirmar ação</p>
+        <p style="font-size:13px;color:#8a8078;margin-top:6px;" id="modalConfirmMsg"></p>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="App.fecharModal('modalConfirm')">Cancelar</button>
+            <button class="btn-modal-confirm" id="modalConfirmBtn">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DETALHES PEDIDO -->
+<div id="modalDetalhes" class="modal-overlay" onclick="if(event.target===this)App.fecharModal('modalDetalhes')">
+    <div class="modal-box" style="max-width:600px;max-height:80vh;overflow-y:auto;">
+        <div id="modalDetalhesConteudo"></div>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="App.fecharModal('modalDetalhes')">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR PEDIDO -->
+<div id="modalEditarPedido" class="modal-overlay" onclick="if(event.target===this)App.fecharModal('modalEditarPedido')">
+    <div class="modal-box" style="max-width:640px;max-height:85vh;overflow-y:auto;">
+        <p class="modal-title">Editar Pedido</p>
+        <div id="modalEditarPedidoConteudo"></div>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="App.fecharModal('modalEditarPedido')">Cancelar</button>
+            <button class="btn-modal-confirm" onclick="App.salvarEdicaoPedido()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR PAGAMENTO -->
+<div id="modalEditarPag" class="modal-overlay" onclick="if(event.target===this)App.fecharModal('modalEditarPag')">
+    <div class="modal-box" style="max-width:420px;">
+        <p class="modal-title">Editar Pagamento</p>
+        <div id="modalEditarPagConteudo"></div>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="App.fecharModal('modalEditarPag')">Cancelar</button>
+            <button class="btn-modal-confirm" onclick="App.salvarEdicaoPagamento()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

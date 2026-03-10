@@ -1,0 +1,38 @@
+{
+  "marcas": [
+    "Honor",
+    "Iphone",
+    "Motorola",
+    "Poco",
+    "Realme",
+    "Redmi",
+    "Samsung"
+  ],
+  "modelos": {
+    "Honor": [
+      "HONOR MAGIC 7 LITE 5G 8/256 BLACK",
+      "HONOR X5C 4/128 MIDNIGHT BLACK",
+      "HONOR X5C 4/128 OCEAN CYAN",
+      "HONOR X5C PLUS 4/256 MIDNIGHT BLACK",
+      "HONOR X7D 8/256 DESERT GOLD",
+      "HONOR X7D 8/256 METEOR SILVER",
+      "HONOR X7D 8/256 OCEAN CYAN",
+      "HONOR X7D 8/256 VELVET BLACK"
+    ],
+    "Iphone": [],
+    "Motorola": [],
+    "Poco": [
+      "POCO X7 PRO 5G 12/512 YELLOW"
+    ],
+    "Realme": [
+      "REALME C71 8/256 FOREST OWL",
+      "REALME C71 8/256 WHITE SWAN",
+      "REALME C85 8/256 KINGFISHER BLUE",
+      "REALME C85 8/256 SWAN BLACK",
+      "REALME NOTE 70 4/128 BEACH GOLD",
+      "REALME NOTE 70 4/128 OBSIDIAN BLACK"
+    ],
+    "Redmi": [],
+    "Samsung": []
+  }
+}
